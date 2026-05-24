@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Booking Ruangan</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2><i class="fa-solid fa-shield-halved"></i> Admin Panel</h2>
+        <p>Manajemen Ruangan</p>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Dashboard</div>
+        <a class="nav-item active" onclick="showTab('overview')" href="#">
+          <i class="fa-solid fa-chart-pie"></i> Ringkasan
+        </a>
+        <div class="nav-section-title">Kelola</div>
+        <a class="nav-item" onclick="showTab('bookings')" href="#">
+          <i class="fa-solid fa-calendar-check"></i> Semua Booking
+        </a>
+        <a class="nav-item" onclick="showTab('rooms')" href="#">
+          <i class="fa-solid fa-door-open"></i> Kelola Ruangan
+        </a>
+        <a class="nav-item" onclick="showTab('users')" href="#">
+          <i class="fa-solid fa-users"></i> Pengguna
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <div>
+            <div class="user-name" id="user-display-name">Admin</div>
+            <div class="user-role" style="color:#f59e0b"><i class="fa-solid fa-shield-halved" style="font-size:0.7rem"></i> Administrator</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-block btn-sm" onclick="doLogout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-content">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="btn btn-secondary btn-sm" id="menu-btn" onclick="toggleSidebar()" style="display:none">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h1 id="page-title">Ringkasan</h1>
+        </div>
+        <div class="topbar-right">
+          <i class="fa-solid fa-calendar"></i>
+          <span id="current-date"></span>
+        </div>
+      </div>
+
+      <div class="page-content">
+
+        <!-- ===== TAB: OVERVIEW ===== -->
+        <div id="tab-overview">
+          <div class="stats-grid" id="stats-grid">
+            <!-- Rendered by JS -->
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px" id="overview-tables">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title"><i class="fa-solid fa-clock"></i> Booking Terbaru</span>
+                <button class="btn btn-secondary btn-sm" onclick="showTab('bookings')">Lihat Semua</button>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Pemohon</th>
+                      <th>Ruangan</th>
+                      <th>Tanggal</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-bookings-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title"><i class="fa-solid fa-door-open"></i> Daftar Ruangan</span>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nama</th>
+                      <th>Kapasitas</th>
+                      <th>Booking Aktif</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rooms-summary-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TAB: ALL BOOKINGS ===== -->
+        <div id="tab-bookings" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="fa-solid fa-calendar-check"></i> Semua Peminjaman</span>
+            </div>
+            <div class="filter-bar">
+              <input type="text" class="search-input" id="booking-search" placeholder="Cari nama / ruangan..." oninput="renderBookings()" />
+              <select id="booking-status-filter" onchange="renderBookings()">
+                <option value="">Semua Status</option>
+                <option value="pending">Menunggu</option>
+                <option value="approved">Disetujui</option>
+                <option value="rejected">Ditolak</option>
+              </select>
+              <input type="date" id="booking-date-filter" onchange="renderBookings()" />
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pemohon</th>
+                    <th>Ruangan</th>
+                    <th>Keperluan</th>
+                    <th>Tanggal</th>
+                    <th>Waktu</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="bookings-tbody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="bookings-empty" style="display:none">
+              <i class="fa-solid fa-calendar-xmark"></i>
+              <p>Belum ada data booking</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TAB: KELOLA RUANGAN ===== -->
+        <div id="tab-rooms" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="fa-solid fa-door-open"></i> Kelola Ruangan</span>
+              <button class="btn btn-primary btn-sm" onclick="openRoomModal()">
+                <i class="fa-solid fa-plus"></i> Tambah Ruangan
+              </button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Ruangan</th>
+                    <th>Lokasi</th>
+                    <th>Kapasitas</th>
+                    <th>Fasilitas</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-rooms-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TAB: USERS ===== -->
+        <div id="tab-users" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="fa-solid fa-users"></i> Daftar Pengguna</span>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Total Booking</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- APPROVE/REJECT MODAL -->
+  <div class="modal-overlay" id="action-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="action-modal-title">Tinjau Peminjaman</h3>
+        <button class="modal-close" onclick="closeModal('action-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="action-modal-body">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="modal-footer" id="action-modal-footer">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM FORM MODAL -->
+  <div class="modal-overlay" id="room-form-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="room-form-title">Tambah Ruangan</h3>
+        <button class="modal-close" onclick="closeModal('room-form-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nama Ruangan</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-door-open"></i>
+            <input type="text" id="rf-name" placeholder="Contoh: Ruang Rapat A" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Lokasi / Gedung</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-location-dot"></i>
+              <input type="text" id="rf-location" placeholder="Contoh: Gedung A Lt. 2" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Kapasitas (orang)</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-users"></i>
+              <input type="number" id="rf-capacity" min="1" placeholder="Contoh: 30" />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Deskripsi</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-align-left"></i>
+            <input type="text" id="rf-desc" placeholder="Deskripsi singkat ruangan" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fasilitas (pisahkan dengan koma)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-list"></i>
+            <input type="text" id="rf-facilities" placeholder="Contoh: AC, Proyektor, Whiteboard" />
+          </div>
+        </div>
+        <input type="hidden" id="rf-id" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('room-form-modal')">Batal</button>
+        <button class="btn btn-primary" onclick="saveRoom()">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

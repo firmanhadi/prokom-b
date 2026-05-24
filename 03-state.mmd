@@ -1,0 +1,57 @@
+---
+title: State Diagram — Sistem Booking Ruangan (Multi-Layer Approval)
+---
+stateDiagram-v2
+    direction TB
+
+    [*] --> PendingDept : User mengajukan booking
+
+    state "⏳ Menunggu Kaprodi\n(pending_dept)" as PendingDept
+    state "⏳ Menunggu Dekan\n(pending_dean)" as PendingDean
+    state "⏳ Menunggu Rektor\n(pending_rector)" as PendingRector
+    state "✅ Disetujui\n(approved)" as Approved
+    state "❌ Ditolak\n(rejected)" as Rejected
+    state "🚫 Dibatalkan\n(cancelled)" as Cancelled
+
+    %% --- From PendingDept ---
+    PendingDept --> Approved      : Kaprodi menyetujui\n[Ruang Departemen]
+    PendingDept --> PendingDean   : Kaprodi menyetujui\n[Ruang Fakultas / Universitas]
+    PendingDept --> Rejected      : Kaprodi menolak
+    PendingDept --> Cancelled     : User membatalkan
+
+    %% --- From PendingDean ---
+    PendingDean --> Approved      : Dekan menyetujui\n[Ruang Fakultas]
+    PendingDean --> PendingRector : Dekan menyetujui\n[Ruang Universitas]
+    PendingDean --> Rejected      : Dekan menolak
+    PendingDean --> Cancelled     : User membatalkan
+
+    %% --- From PendingRector ---
+    PendingRector --> Approved    : Rektor menyetujui\n[Ruang Universitas]
+    PendingRector --> Rejected    : Rektor menolak
+    PendingRector --> Cancelled   : User membatalkan
+
+    %% --- Terminal ---
+    Approved  --> [*]
+    Rejected  --> [*]
+    Cancelled --> [*]
+
+    %% --- Notes ---
+    note right of PendingDept
+        Semua booking melewati
+        Kepala Departemen terlebih dahulu.
+        Lanjut ke level berikutnya
+        tergantung level ruangan.
+    end note
+
+    note right of PendingDean
+        Hanya booking untuk
+        Ruang Fakultas atau
+        Ruang Universitas yang
+        mencapai tahap ini.
+    end note
+
+    note right of PendingRector
+        Hanya booking untuk
+        Ruang Universitas yang
+        mencapai tahap ini.
+    end note

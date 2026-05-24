@@ -1,0 +1,29 @@
+{
+  "departments": {
+    "general": {
+      "id": "general",
+      "name": "General Medicine",
+      "currentNumber": 0,
+      "waiting": []
+    },
+    "pediatric": {
+      "id": "pediatric",
+      "name": "Pediatric",
+      "currentNumber": 0,
+      "waiting": []
+    },
+    "dental": {
+      "id": "dental",
+      "name": "Dental",
+      "currentNumber": 0,
+      "waiting": []
+    },
+    "emergency": {
+      "id": "emergency",
+      "name": "Emergency",
+      "currentNumber": 0,
+      "waiting": []
+    }
+  },
+  "queues": {}
+}
